@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>for u!!</title>
+<link rel="icon" type="image/webp" href="lily.webp">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; image-rendering: pixelated; }
+  body { background: #0a0a1a; font-family: 'Press Start 2P', monospace; overflow: hidden; width: 100vw; height: 100vh; cursor: default; }
+  #gameContainer { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+  #titleScreen { position: absolute; inset: 0; background: radial-gradient(ellipse at center, #0d0d2b 0%, #050510 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; }
+  .stars-bg { position: absolute; inset: 0; pointer-events: none; }
+  .star-dot { position: absolute; background: white; border-radius: 50%; animation: twinkle var(--d) ease-in-out infinite alternate; }
+  @keyframes twinkle { from { opacity: 0.2; transform: scale(0.8); } to { opacity: 1; transform: scale(1.2); } }
+  #titleScreen h1 { font-size: clamp(14px, 3vw, 28px); color: #ffe96e; text-shadow: 0 0 20px #ffcc00, 0 0 40px #ff8800; text-align: center; margin-bottom: 12px; line-height: 1.6; animation: glow 2s ease-in-out infinite alternate; }
+  #titleScreen h2 { font-size: clamp(8px, 1.5vw, 14px); color: #aaa8ff; margin-bottom: 60px; opacity: 0.8; }
+  @keyframes glow { from { text-shadow: 0 0 10px #ffcc00; } to { text-shadow: 0 0 30px #ffcc00, 0 0 60px #ff8800, 0 0 80px #ff4400; } }
+  .pixel-btn { font-family: 'Press Start 2P', monospace; font-size: clamp(10px, 1.8vw, 14px); background: #1a1a4a; color: #ffe96e; border: 3px solid #ffe96e; padding: 16px 32px; cursor: pointer; transition: all 0.1s; box-shadow: 4px 4px 0 #996600; animation: blink-btn 1.5s step-end infinite; }
+  .pixel-btn:hover { background: #ffe96e; color: #0a0a1a; box-shadow: 0 0 0 #996600; transform: translate(4px, 4px); }
+  @keyframes blink-btn { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+  #dialogScreen { position: absolute; inset: 0; background: radial-gradient(ellipse at center, #0d0d2b 0%, #050510 100%); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 99; }
+  .dialog-box { background: #0d0d2b; border: 4px solid #ffe96e; box-shadow: 0 0 0 8px #0d0d2b, 0 0 0 12px #ffe96e33; padding: 32px 40px; max-width: min(700px, 92vw); width: 90vw; position: relative; }
+  .dialog-speaker { font-size: clamp(8px, 1.2vw, 11px); color: #ffe96e; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 2px; }
+  .dialog-text { font-family: 'VT323', monospace; font-size: clamp(20px, 3vw, 28px); color: #e8e8ff; line-height: 1.6; min-height: 80px; white-space: pre-wrap; }
+  .dialog-continue { font-size: clamp(7px, 1vw, 10px); color: #ffe96e; margin-top: 24px; text-align: right; animation: blink-btn 0.8s step-end infinite; }
+  .dialog-progress { font-size: 8px; color: #555; margin-bottom: 12px; }
+  #gameCanvas { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center center; transition: transform 1.2s cubic-bezier(0.25, 1, 0.5, 1); }
+  #letterPopup, #journalPopup { position: absolute; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 50; }
+  .letter-paper, .journal-paper { background: #f5f0dc; border: 3px solid #8b7355; box-shadow: 6px 6px 0 #4a3f2a, 0 0 40px rgba(255,200,50,0.3); padding: 40px 48px; max-width: min(600px, 92vw); width: 92vw; max-height: 82vh; overflow-y: auto; position: relative; font-family: 'VT323', monospace; color: #2a1f0e; }
+  .letter-header, .journal-title { font-family: 'Press Start 2P', monospace; font-size: clamp(8px, 1.4vw, 12px); color: #5a3e1b; margin-bottom: 16px; border-bottom: 2px dashed #8b7355; padding-bottom: 12px; text-align: center; }
+  .letter-body { font-size: clamp(18px, 2.5vw, 24px); line-height: 1.8; white-space: pre-wrap; }
+  .letter-close, .journal-close { font-family: 'Press Start 2P', monospace; font-size: clamp(8px, 1.2vw, 11px); background: #5a3e1b; color: #f5f0dc; border: none; padding: 12px 24px; cursor: pointer; margin-top: 24px; display: block; width: 100%; text-align: center; }
+  .letter-close:hover, .journal-close:hover { background: #8b7355; }
+  .journal-stats { font-size: 20px; color: #8b7355; text-align: center; margin-bottom: 20px; border-bottom: 1px solid #8b7355; padding-bottom: 10px; }
+  .journal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .journal-slot { border: 2px dashed #8b7355; padding: 10px; text-align: center; cursor: default; background: rgba(0,0,0,0.03); opacity: 0.5; }
+  .journal-slot.collected { border: 2px solid #5a3e1b; background: #fffdf3; opacity: 1; cursor: pointer; }
+  .journal-slot.collected:hover { background: #eadeb8; }
+  .journal-slot-num { font-size: 14px; font-weight: bold; margin-bottom: 4px; }
+  .journal-slot-title { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #hud { position: absolute; top: 12px; left: 12px; display: none; z-index: 20; pointer-events: none; }
+  .hud-item { font-family: 'Press Start 2P', monospace; font-size: clamp(7px, 1.2vw, 10px); color: #ffe96e; text-shadow: 2px 2px 0 #000; margin-bottom: 6px; }
+  #journalBtn { position: absolute; top: 12px; right: 12px; font-family: 'Press Start 2P', monospace; font-size: clamp(7px,1.1vw,10px); background: #1a1a4a; color: #ffe96e; border: 2px solid #ffe96e; padding: 8px 14px; cursor: pointer; display: none; z-index: 20; box-shadow: 3px 3px 0 #443300; }
+  #journalBtn:hover { background: #ffe96e; color: #0a0a1a; }
+  #controls-hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-family: 'Press Start 2P', monospace; font-size: clamp(6px, 0.9vw, 9px); color: #555; text-align: center; pointer-events: none; z-index: 20; display: none; white-space: nowrap; }
+  #notification { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); font-family: 'Press Start 2P', monospace; font-size: clamp(7px,1.1vw,10px); color: #fff; background: rgba(0,0,0,0.85); border: 2px solid #ffe96e; padding: 10px 20px; display: none; z-index: 30; text-align: center; white-space: nowrap; }
+  #benchDialogBox { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); background: #0d0d2b; border: 4px solid #ffe96e; padding: 20px 30px; width: min(750px, 92vw); display: none; z-index: 80; box-shadow: 4px 4px 0 rgba(0,0,0,0.5); }
+  #benchSpeaker { font-family: 'Press Start 2P', monospace; font-size: 11px; color: #ffe96e; margin-bottom: 10px; }
+  #benchText { font-family: 'VT323', monospace; font-size: 24px; color: #e8e8ff; line-height: 1.5; white-space: pre-wrap; min-height: 60px; }
+  #benchHint { font-family: 'Press Start 2P', monospace; font-size: 7px; color: #888; text-align: right; margin-top: 10px; animation: blink-btn 0.8s step-end infinite; opacity: 0; transition: opacity 0.2s; }
+  #musicSlot { display: none; }
+</style>
+</head>
+<body>
+<div id="gameContainer">
+  <div id="titleScreen">
+    <div class="stars-bg" id="starsBg"></div>
+    <h1>DROPPED LETTERS<br>IN THE MIDNIGHT</h1>
+    <h2>Night's Letters</h2>
+    <button class="pixel-btn" id="startBtn">▶ MULAI</button>
+  </div>
+  <div id="dialogScreen">
+    <div class="stars-bg" id="starsBg2"></div>
+    <div class="dialog-box">
+      <div class="dialog-progress" id="dialogProgress"></div>
+      <div class="dialog-speaker" id="dialogSpeaker">NARASI</div>
+      <div class="dialog-text" id="dialogText"></div>
+      <div class="dialog-continue" id="dialogContinue">▼ klik untuk lanjut</div>
+    </div>
+  </div>
+  <canvas id="gameCanvas"></canvas>
+  <div id="benchDialogBox">
+    <div id="benchSpeaker">(YOU)</div>
+    <div id="benchText">...</div>
+    <div id="benchHint">TEKAN [E] ATAU [SPACE] UNTUK LANJUT</div>
+  </div>
+  <div id="hud">
+    <div class="hud-item" id="hudLetters">📄 Surat: 0 / 18</div>
+  </div>
+  <button id="journalBtn" onclick="openJournal()">📖 JURNAL [J]</button>
+  <div id="controls-hint">A/◀ KIRI &nbsp; D/▶ KANAN &nbsp; E/SPACE INTERAKSI &nbsp; J JURNAL</div>
+  <div id="letterPopup">
+    <div class="letter-paper" id="letterPaper">
+      <div class="letter-header" id="letterHeader"></div>
+      <div class="letter-body" id="letterBody"></div>
+      <button class="letter-close" onclick="closeLetter()">[ TUTUP SURAT ]</button>
+    </div>
+  </div>
+  <div id="journalPopup">
+    <div class="journal-paper">
+      <div class="journal-title">📖 JURNAL SURAT</div>
+      <div class="journal-stats" id="journalStats">0 / 18 surat terkumpul</div>
+      <div class="journal-grid" id="journalGrid"></div>
+      <button class="journal-close" onclick="closeJournal()">[ TUTUP JURNAL ]</button>
+    </div>
+  </div>
+  <div id="notification"></div>
+  <div id="musicSlot">
+    <audio id="bgMusic" src="waw.mp3" loop></audio>
+  </div>
+</div>
+
+<script>
+function onGameStart() {
+  const music = document.getElementById('bgMusic');
+  if (music) { music.volume = 0.4; music.play().catch(err => console.log("Audio autoplay diblokir.", err)); }
+}
+
+const LETTERS = [
+  { id:1, shortTitle:"Di Jalan", header:"Surat #1 — Ditemukan di Jalan", body:`Untuk kamu yang membaca ini,\n\nAku tahu kalau kamu bakal nemuin ini dan membaca.\nMalam ini aku memutuskan untuk jalan sedikit keluar.\nLangit begitu indah malam ini.\nKamu pasti mau samperin aku kan??\nKalo begitu, ikutin aja jejak surat yang aku taro di sepanjang jalan!!!\n\nAku bakal nungguin kamu ^^\n\n— Seseorang yang menanti di sana` },
+  { id:2, shortTitle:"Perjalanan", header:"Surat #2 — Perjalanan", body:`Haiii,\n\nAku tahu perjalanan ini bakal panjang.\nTapi lihatlah bulan dan bintang-bintang di atasmu!!\nia ikut menemanimu malam ini.\n\nJangan menyerah ya.\nMasih ada yang menunggumu di sana.\n\n— Orang yang sama` },
+  { id:3, shortTitle:"Tentang Jarak", header:"Surat #3 — Tentang Jarak", body:`Kamu pernah bertanya,\napasih tujuan kita ada di dunia?\n\nJawabannya simpell!!\n\nJawabannya adalah untuk terus melangkah,\nkamu mau masa depan kamu indah bukan?\nPastinya bisa kita gapai tujuan itu dengan terus melangkah!!.\n\n— Anonim` },
+  { id:4, shortTitle:"Jam", header:"Surat #4 — Jam", body:`Sudah beberapa jam aku berjalan.\nKakiku lelah, tapi anehnya hatiku tidak.\n\nSeperti ada energi yang datang dari\nsetiap langkah ke depan.\n\nMungkin itulah gunanya perjalanan:\nbukan untuk sampai,\ntapi untuk terus bergerak.\n\n— Pejalan Malam` },
+  { id:5, shortTitle:"Tentang Kota", header:"Surat #5 — Tentang Kota di Bawah", body:`Dari ketinggian ini, kota terlihat indah.\nSetiap lampu adalah cerita.\nSetiap jendela menyimpan satu dunia.\n\nKita sering lupa betapa ramainya hidup,\nhingga kita melihatnya dari jauh.\n\n— Pengamat` },
+  { id:6, shortTitle:"Hujan", header:"Surat #6 — Kepada Hujan", body:`Hujan semalam turun deras.\nAku berdiri di bawahnya.\n\nOrang-orang berlari mencari atap.\nAku justru mengangkat wajah ke langit.\n\nKarena terkadang hal yang membuat basah\nadalah yang paling menyegarkan.\n\n— Basah Kuyup tapi Bahagia` },
+  { id:7, shortTitle:"Tentang Waktu", header:"Surat #7 — Kepada Masa Lalu", body:`Kepada diriku di masa lalu,\n\nJangan terlalu keras pada dirimu sendiri.\nKamu tidak tahu yang kamu tidak tahu.\nDan itu tidak apa-apa.\n\nYang penting kamu terus berjalan.\n\n— Dirimu di Masa Depan` },
+  { id:8, shortTitle:"Kamu", header:"Surat #8 — Surat untuk kamu", body:`Heii,\n\nKamu sudah berjalan sejauh ini...\nSama seperti dengan kehidupan. Kamu sudah bertumbuh dan sampai sejauh ini,\n\nkamu hebat yaa!!\nAku percaya kamu pasti kuat dan sanggup untuk lanjut berjalan kedepannya!\n\n— Pengagummu` },
+  { id:9, shortTitle:"Tentang Rumah", header:"Surat #9 — Apa Itu Rumah?", body:`Rumah bukan tembok dan atap.\n\nRumah adalah tempat di mana\nkamu diterima apa adanya.\n\nDi mana diammu dimengerti dan diperjuangkan. \nDi mana lelahmu diterima.\n\nAku mau kamu terus mengingat bahwa kamu memiliki rumah itu.\n\n— Seseorang yang ingin menjadi rumahmu` },
+  { id:10, shortTitle:"Gelap", header:"Surat #10 — Tentang Gelap", body:`Gelap bukan musuhmu.\n\nGelap adalah waktu istirahat.\nSaat semua bising mereda.\nSaat kamu bisa akhirnya mendengar\nsuara dirimu sendiri.\n\nJangan takut pada malam.\nNight has its own language.\n\n— Pecinta Malam` },
+  { id:11, shortTitle:"Kepada Kamu", header:"Surat #11 — Khusus untuk Kamu", body:`Hei, kamu.\n\nIya, kamu yang lagi baca ini.\n\nUdah berapa jauh kamu berjalan nihh??\nPercaya padamu ialah keputusan yang benar!!:\nkamu benaran berhasil sampai sejauh ini!!\n\nAku lagi dan lagi bangga sama kamu!!\nAyo terus berjalan!!\n\n— Seseorang yang selalu Bangga Padamu` },
+  { id:12, shortTitle:"Angin", header:"Surat #12 — Surat yang Dibawa Angin", body:`Angin membawa surat ini.\nDia tahu ke mana harus pergi.\nmereka selalu menemukan jalannya.\nWalaupun terkadang lewat jalan yang berliku.\n\nPercayalah pada prosesnya.\n\n— Angin itu Sendiri` },
+  { id:13, shortTitle:"Tentang Menangis", header:"Surat #13 — Izin untuk Menangis", body:`Kamu tidak harus baik-baik saja.\n\nKamu boleh menangis.\nKamu boleh lelah.\nKamu boleh tidak tahu harus apa.\n\nItu manusiawi.\nDan kamu sangat manusiawi.\n\nBesok bisa dimulai lagi.\nMenangislah dan istirahatlah.\n\n— Yang Peduli` },
+  { id:14, shortTitle:"Cahaya Kecil", header:"Surat #14 — Cahaya Kecil", body:`Di kegelapan terdalam,\ndibutuhkan cahaya yang sangat kecil\nuntuk mengubah segalanya.\n\nKamu adalah cahaya itu\nbagi seseorang yang amat mencintaimu.\n\nWalaupun kamu tidak sadar.\n\n— Seseorang yang begitu mencintaimu` },
+  { id:15, shortTitle:"Dua Pilihan", header:"Surat #15 — Dua Pilihan", body:`Setiap malam ada dua pilihan:\ntidur dengan penyesalan,\natau tidur dengan harapan.\n\nKeduanya menghadapi hari esok yang sama.\nTapi hati yang berbeda.\n\nPilihlah harapan.\nWalaupun terasa naif.\nNaif itu indah.\n\n— Pemimpi` },
+  { id:16, shortTitle:"Sungai", header:"Surat #16 — Filosofi Sungai", body:`Sungai tidak pernah tanya:\n"Kemana aku harus mengalir?"\n\nDia hanya mengalir.\nMenemukan jalannya sendiri\ndi antara batu-batu dan lembah.\n\nMungkin hidup lebih mudah\nkalau kita lebih seperti sungai.\n\n— Pengamat Alam` },
+  { id:17, shortTitle:"Kepada Malam", header:"Surat #17 — Kepada Malam Ini", body:`Malam ini berbeda dari malam-malam lain.\n\nAda sesuatu di udara..\nseperti pengumuman yang akan datang,\nseperti halaman baru yang hendak dibuka.\n\nAku merasakannya.\ndan pastinya kamu juga.\n\n— Penulis Surat` },
+  { id:18, shortTitle:"Surat Terakhir", header:"Surat #18 — Surat Terakhir", body:`Kamu sudah menemukannya semua.\n\nSelamat!!!\n\nPerjalanan ini bukan soal surat-suratnya.\nBukan juga soal jalannya.\nIni tentang kamu yang mau berjalan.\n\nSekarang pergilah ke ujung jalan.\nAda bangku yang menunggumu.\nAda lampu yang menerangi.\nAda kota yang ingin dilihat oleh kamu.\n\nDuduklah sebentar.\nBernafaslah.\n\nKamu sudah berjuang sangat hebat.\n\n— Dia (yang selalu menemanimu dari jauh)` },
+];
+
+const DIALOGS = [
+  { speaker:"NARASI", text:"Jam menunjukkan pukul 03.13 dini hari.\nLedakan kembang api disertai cahaya terangnya yang nampak dari jendela." },
+  { speaker:"NARASI", text:"Kamu terbangun.\nMendapati dirimu berada seorang diri." },
+  { speaker:"NARASI", text:"Kamu memutuskan untuk beranjak dari kasur, dan melihat pintu dalam kondisi terbuka.\nKamu menuju pintu tersebut." },
+  { speaker:"PIKIRAN", text:"Dia kemana?\nAda apa di luar sana malam-malam begini?" },
+  { speaker:"NARASI", text:"Di dekat pintu, selembar kertas tergeletak.\nSeperti sebuah surat yang disengaja." },
+  { speaker:"NARASI", text:"Ikutilah jejaknya.\nMungkin di luar sana ada sesuatu yang menunggumu." },
+];
+let dialogIdx=0, isTyping=false, typeTimer=null, currentFullText='';
+
+function showDialog() {
+  document.getElementById('titleScreen').style.display='none';
+  const ds=document.getElementById('dialogScreen'); ds.style.display='flex';
+  renderDialog();
+  ds.addEventListener('click', advanceDialog);
+  document.addEventListener('keydown', dialogKeyHandler);
+}
+function dialogKeyHandler(e) { if(e.code==='Space'||e.code==='Enter') advanceDialog(); }
+function renderDialog() {
+  const d=DIALOGS[dialogIdx];
+  document.getElementById('dialogSpeaker').textContent=d.speaker;
+  document.getElementById('dialogProgress').textContent=`[ ${dialogIdx+1} / ${DIALOGS.length} ]`;
+  document.getElementById('dialogContinue').style.opacity='0';
+  typeText(d.text);
+}
+function typeText(text) {
+  isTyping=true; currentFullText=text;
+  const el=document.getElementById('dialogText'); el.textContent=''; let i=0;
+  clearInterval(typeTimer);
+  typeTimer=setInterval(()=>{
+    if(i<text.length){el.textContent+=text[i++];}
+    else{clearInterval(typeTimer);isTyping=false;document.getElementById('dialogContinue').style.opacity='1';}
+  },28);
+}
+function advanceDialog() {
+  if(isTyping){clearInterval(typeTimer);isTyping=false;document.getElementById('dialogText').textContent=currentFullText;document.getElementById('dialogContinue').style.opacity='1';return;}
+  dialogIdx++;
+  if(dialogIdx>=DIALOGS.length){
+    document.removeEventListener('keydown',dialogKeyHandler);
+    document.getElementById('dialogScreen').style.display='none';
+    initGame();
+    onGameStart();
+  } else { renderDialog(); }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const startBtn = document.getElementById('startBtn');
+  if(startBtn) { startBtn.addEventListener('click', showDialog); }
+});
+
+const BENCH_DIALOGS = [
+  { speaker: "A", text: "Hei, akhirnya kamu datang juga. Cape ya?" },
+  { speaker: "You", text: "Iya, perjalannya panjanggg, pegell, dingin, and a lot more..." },
+  { speaker: "You", text: "Lagian ngide banget kamu tengah malam gini jalan keluar grr...." },
+  { speaker: "A", text: "IH MAAFFF GAK BERMAKSUD GITUUUU... Aku kan enjoy langit malam, benaran memberikan waktu untuk merenung and memikirkan segalanya!! intinya menenangkan dehhh!! Aku mau kamu merasakannya juga.." },
+  { speaker: "A", text: "Kamu kan udah sangat lama berjuang dan mengerjakan berbagai hal, aku mau kamu untuk duduk dan rehat sejenak melegakan diri kamu di sini.." },
+  { speaker: "A", text: "Kamu cape banget pasti after everything u've done, di sini aku mau bilang kalo aku begitu bangga sama kamu..." },
+  { speaker: "A", text: "Kamu perempuan yang begitu kuat dan hebat, kamu begitu berharga jadinya!! aku benaran bangga sama kamu, di saat kamu tidak baik-baik aja, aku bakalan ada buat tenangin and comfort u, di saat yang lain berkata-kata yang buruk dan ngak-ngak tentang kamu, aku bakal trus ingatin betapa berharga dan hebatnya kamu!!" },
+  { speaker: "A", text: "Dunia mungkin gak adil dan kejam, tapi ingat kalo kamu selalu punya tempat untuk beristirahat, yang juga selalu mendukung kamu!!" },
+  { speaker: "You", text: "Tapi, bagaimana kalo aku berbuat kesalahan dan gagal?" },
+  { speaker: "A", text: "Aku ga peduli sama kesalahan dan kegagalan yang kamu buat, kamu yang BERANI mencoba dan melangkah, itu adalah hal yang paling utama, aku begitu mencintaimu atas segala keberanian dan motivasi kamu serta prinsip kamu selama ini!!" },
+  { speaker: "A", text: "Just remember that u will never be alone, i will always be by your side and accompany and support u and loving u from here as always." },
+  { speaker: "A", text: "Well, semoga kedepannya kamu bakal lebih semangat dan semakin kuat lagi ya!! terimakasih banyak udah berjuang buat sampe sejauh ini, i believe in u that u will make ur dream comes true one day!! dan aku bakal ada di samping kamu selamanya!!" },
+  { speaker: "A", text: "I love you so much, and will always be here for you. My Beloved Irina Alexandra." }
+];
+let benchDialogIdx = 0;
+let isBenchDialogueMode = false;
+// ── Typewriter state untuk bench dialog ──
+let benchIsTyping = false;
+let benchTypeTimer = null;
+let benchCurrentFullText = '';
+
+function startBenchDialogue() {
+  isBenchDialogueMode = true;
+  benchDialogIdx = 0;
+  document.getElementById('benchDialogBox').style.display = 'block';
+  document.getElementById('notification').style.display = 'none';
+  showBenchLine();
+}
+
+function showBenchLine() {
+  const line = BENCH_DIALOGS[benchDialogIdx];
+  const speakerEl = document.getElementById('benchSpeaker');
+  const textEl   = document.getElementById('benchText');
+  const hintEl   = document.getElementById('benchHint');
+
+  if (line.speaker.toLowerCase() === "you") {
+    speakerEl.textContent = "(YOU)";
+    speakerEl.style.color = "#5dade2";
+  } else {
+    speakerEl.textContent = "(A)";
+    speakerEl.style.color = "#f4d03f";
+  }
+
+  // Sembunyikan hint & mulai typewriter
+  hintEl.style.opacity = '0';
+  benchCurrentFullText = line.text;
+  benchIsTyping = true;
+  textEl.textContent = '';
+  let i = 0;
+  clearInterval(benchTypeTimer);
+  benchTypeTimer = setInterval(() => {
+    if (i < benchCurrentFullText.length) {
+      textEl.textContent += benchCurrentFullText[i++];
+    } else {
+      clearInterval(benchTypeTimer);
+      benchIsTyping = false;
+      // Tampilkan hint hanya setelah teks selesai diketik
+      hintEl.style.opacity = '1';
+      hintEl.textContent = benchDialogIdx < BENCH_DIALOGS.length - 1
+        ? 'TEKAN [E] ATAU [SPACE] UNTUK LANJUT'
+        : 'TEKAN [E] ATAU [SPACE] UNTUK SELESAI';
+    }
+  }, 32);
+}
+
+function advanceBenchDialogue() {
+  // Kalau masih ngetik → skip langsung ke teks penuh dulu
+  if (benchIsTyping) {
+    clearInterval(benchTypeTimer);
+    benchIsTyping = false;
+    document.getElementById('benchText').textContent = benchCurrentFullText;
+    const hintEl = document.getElementById('benchHint');
+    hintEl.style.opacity = '1';
+    hintEl.textContent = benchDialogIdx < BENCH_DIALOGS.length - 1
+      ? 'TEKAN [E] ATAU [SPACE] UNTUK LANJUT'
+      : 'TEKAN [E] ATAU [SPACE] UNTUK SELESAI';
+    return; // jangan langsung lanjut ke baris berikutnya
+  }
+
+  benchDialogIdx++;
+  if (benchDialogIdx >= BENCH_DIALOGS.length) {
+    isBenchDialogueMode = false;
+    player.sitting = false;
+    player.sitProgress = 0;
+    document.getElementById('benchDialogBox').style.display = 'none';
+    player.x = BENCH_X - 50;
+    showNotif("✨ Obrolan selesai. Kamu sekarang bebas berjalan-jalan!");
+  } else {
+    showBenchLine();
+  }
+}
+
+function makeStars(id, count=120) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  for (let i=0;i<count;i++) {
+    const s=document.createElement('div'); s.className='star-dot';
+    const sz=Math.random()*2.5+0.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*2+1).toFixed(1)}s;animation-delay:${(Math.random()*2).toFixed(1)}s`;
+    c.appendChild(s);
+  }
+}
+makeStars('starsBg'); makeStars('starsBg2');
+
+let shootingStars = [];
+function addShootingStar() {
+  if (shootingStars.length < 4 && !isBenchDialogueMode) {
+    shootingStars.push({
+      x: Math.random() * window.innerWidth + 200,
+      y: Math.random() * (window.innerHeight * 0.4),
+      length: Math.random() * 80 + 40,
+      speed: Math.random() * 4 + 4,
+      alpha: 1,
+      fadeSpeed: Math.random() * 0.02 + 0.01
+    });
+  }
+}
+setInterval(addShootingStar, 2000);
+
+let fireworks = [];
+let fireworkParticles = [];
+const FIREWORK_COLORS = ['#ff3333', '#33ff33', '#3366ff', '#ffe96e', '#ff33ff', '#33ffff', '#ffffff', '#ff9900', '#ff00aa'];
+
+function spawnFirework() {
+  if (!gameRunning || letterOpen || journalOpen) return;
+  
+  const isAtCliff = (player.x >= CLIFF_START);
+  
+  if (isAtCliff) {
+    const burstCount = 2 + Math.floor(Math.random() * 3);
+    for(let i = 0; i < burstCount; i++) {
+      let startX = BENCH_X - 250 + Math.random() * 550;
+      fireworks.push({
+        x: startX,
+        y: GROUND_Y + 50,
+        targetY: 60 + Math.random() * 220,
+        speed: 5 + Math.random() * 4,
+        color: FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)],
+        isSpecial: true
+      });
+    }
+  } else {
+    let startX = cameraX + Math.random() * W;
+    if (startX < CLIFF_START - 200) {
+      fireworks.push({
+        x: startX,
+        y: GROUND_Y + 50,
+        targetY: 100 + Math.random() * 160,
+        speed: 4 + Math.random() * 3,
+        color: FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)],
+        isSpecial: false
+      });
+    }
+  }
+}
+
+let fireworkTimer = 0;
+
+function explodeFirework(x, y, color, isSpecial) {
+  const count = isSpecial ? (75 + Math.floor(Math.random() * 45)) : (35 + Math.floor(Math.random() * 20));
+  const isRainbow = isSpecial && (Math.random() > 0.4);
+
+  for(let i=0; i<count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = isSpecial ? (1.5 + Math.random() * 6.5) : (1 + Math.random() * 3.5);
+    const pColor = isRainbow ? FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)] : color;
+    
+    fireworkParticles.push({
+      x: x, y: y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      color: pColor, 
+      alpha: 1,
+      fade: isSpecial ? (0.007 + Math.random() * 0.012) : (0.012 + Math.random() * 0.015),
+      hasTrail: isSpecial && (Math.random() > 0.5),
+      gravity: isSpecial ? (0.02 + Math.random() * 0.03) : 0.04
+    });
+  }
+}
+
+let plane = { x: -500, y: 80, speed: 0.9, active: false, blinkTimer: 0, blinkState: false };
+
+function spawnPlane() {
+  if(!plane.active && Math.random() < 0.7) {
+    plane.x = cameraX + W + 300;
+    plane.y = 40 + Math.random() * 90;
+    plane.speed = 0.9 + Math.random() * 0.7;
+    plane.active = true;
+  }
+}
+setInterval(spawnPlane, 12000);
+
+const canvas=document.getElementById('gameCanvas');
+const ctx=canvas.getContext('2d');
+let W,H,GROUND_Y,gameRunning=false;
+let cameraX=0, keys={};
+let collectedLetters=0;
+let gameLetterObjects=[];
+
+// ── VARIABEL BARU: lacak apakah pemain sedang bergerak ke kiri ──
+let isMovingLeft = false;
+
+let currentScale = 3;
+let playerScaleModifier = 1.0;
+let cliffHeightOffset = 0;
+
+const SPW=16*3, SPH=22*3;
+const SPEED=2.6;
+
+const player={x:0,y:0,vx:0,vy:0,onGround:true,facing:1,walkCycle:0,blinkTimer:80,blinking:false,sitting:false,sitProgress:0};
+
+const HOUSE_LEFT=-800, HOUSE_RIGHT=350, DOOR_X=280;
+const CLIFF_START=7800, CLIFF_EDGE=8400, BENCH_X=8250, LAMP_X=8375;
+const MAP_END_X = LAMP_X + 30;
+
+const LETTER_POSITIONS=[550,900,1300,1650,2050,2400,2800,3150,3500,3900,4250,4700,5100,5550,5900,6300,6700,7100];
+const RIVER_X = 2950, RIVER_WIDTH = 280;
+const CHURCH_X = 4100;
+
+let streetDecorations = [];
+let outsideBuildings=[], stars3d=[], footprints=[];
+let treePositions = [];
+let parkedVehicles = [];
+let malioboroBenches = [];
+let kelontongShops = [];
+
+function getGroundYOffset(worldX) {
+  let baseOffset = 0;
+  if (worldX < CLIFF_START) baseOffset = 0;
+  else if (worldX > CLIFF_EDGE) baseOffset = -36;
+  else {
+    const progress = (worldX - CLIFF_START) / (CLIFF_EDGE - CLIFF_START);
+    baseOffset = -(progress * 36);
+  }
+  return baseOffset - cliffHeightOffset;
+}
+
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;GROUND_Y=H-Math.floor(H*0.22);}
+window.addEventListener('resize',()=>{if(gameRunning)resize();});
+
+function initGame(){
+  resize();
+  player.x=-500; player.y=GROUND_Y-SPH; player.vx=0;
+  cameraX=player.x-W/3;
+
+  footprints=[];
+  for(let fx=-450;fx<DOOR_X+40;fx+=40){footprints.push({x:fx,side:(Math.floor(fx/40)%2===0)?-10:10});}
+
+  outsideBuildings=[];
+  for(let bx=600;bx<MAP_END_X+1000;bx+=160+Math.random()*180){
+    if(bx > RIVER_X - 50 && bx < RIVER_X + RIVER_WIDTH + 50) continue;
+    if(bx > CHURCH_X - 150 && bx < CHURCH_X + 250) continue;
+    
+    const bw=50+Math.floor(Math.random()*70),bh=60+Math.floor(Math.random()*120);
+    const col=`hsl(${210+Math.floor(Math.random()*40)},${15+Math.floor(Math.random()*20)}%,${8+Math.floor(Math.random()*12)}%)`;
+    const wcol=`hsl(${40+Math.floor(Math.random()*30)},80%,${40+Math.floor(Math.random()*20)}%)`;
+    outsideBuildings.push({x:bx,w:bw,h:bh,col,wcol,hasLight:Math.random()>0.4,
+      wgrid:Array.from({length:Math.floor(bh/26)},()=>Array.from({length:Math.floor(bw/26)},()=>Math.random()>0.4))});
+  }
+
+  kelontongShops = [
+    { x: 1050, name: "INDOMARET" },
+    { x: 6500, name: "KOPERASI DESA MERAH PUTIH" }
+  ];
+
+  streetDecorations = [];
+  for(let dx=420; dx<CLIFF_START-200; dx+=380) {
+    if(dx > RIVER_X - 20 && dx < RIVER_X + RIVER_WIDTH + 20) continue;
+    if(dx > CHURCH_X - 40 && dx < CHURCH_X + 140) continue;
+    if(kelontongShops.some(s => Math.abs(s.x - dx) < 60)) dx += 70;
+    const type = (Math.floor(dx/380) % 2 === 0) ? 'utility_pole' : 'street_lamp';
+    streetDecorations.push({ x: dx, type: type });
+  }
+
+  malioboroBenches = [];
+  for(let bx = 750; bx < CLIFF_START - 400; bx += 550 + Math.random()*200) {
+    if(bx > RIVER_X - 40 && bx < RIVER_X + RIVER_WIDTH + 40) continue;
+    if(bx > CHURCH_X - 30 && bx < CHURCH_X + 150) continue;
+    if(kelontongShops.some(s => Math.abs(s.x + 40 - bx) < 30)) continue;
+    malioboroBenches.push({ x: bx });
+  }
+
+  treePositions = [];
+  for(let tx=500; tx<CLIFF_START - 100; tx += 200 + (tx%170)) {
+    if(tx > RIVER_X - 60 && tx < RIVER_X + RIVER_WIDTH + 60) continue;
+    if(tx > CHURCH_X - 60 && tx < CHURCH_X + 160) continue;
+    if(kelontongShops.some(s => Math.abs(s.x - tx) < 90)) continue;
+    const nearDecor = streetDecorations.some(d => Math.abs(d.x - tx) < 80);
+    if(nearDecor) { tx += 60; continue; }
+    treePositions.push({ x: tx, h: 55 + (tx % 35), w: 26 + (tx%18), variant: tx%3 });
+  }
+
+  parkedVehicles = [];
+  for(let vx = 650; vx < CLIFF_START - 300; vx += 450 + Math.random() * 400) {
+    if(vx > RIVER_X - 50 && vx < RIVER_X + RIVER_WIDTH + 50) continue;
+    if(vx > CHURCH_X - 20 && vx < CHURCH_X + 130) continue;
+    if(kelontongShops.some(s => Math.abs(s.x - vx) < 60)) continue;
+    if(malioboroBenches.some(b => Math.abs(b.x - vx) < 40)) continue;
+    const type = Math.random() > 0.45 ? 'motor' : 'pickup';
+    const facing = Math.random() > 0.5 ? 1 : -1;
+    const colorSeed = Math.floor(Math.random() * 3);
+    parkedVehicles.push({ x: vx, type: type, facing: facing, colorSeed: colorSeed });
+  }
+
+  stars3d=[];
+  for(let i=0;i<250;i++){stars3d.push({wx:-2000+Math.random()*(MAP_END_X+3000),sy:Math.random()*(H*0.65),sz:0.3+Math.random()*1.4,to:Math.random()*Math.PI*2,ts:0.5+Math.random()*1.5});}
+
+  gameLetterObjects=LETTERS.map((ltr,i)=>({id:ltr.id,x:LETTER_POSITIONS[i]||600+i*420,collected:false,bobTimer:Math.random()*Math.PI*2,letter:ltr}));
+
+  gameRunning=true;
+  canvas.style.display='block';
+  document.getElementById('hud').style.display='block';
+  document.getElementById('journalBtn').style.display='block';
+  document.getElementById('controls-hint').style.display='block';
+
+  document.addEventListener('keydown',e=>{
+    if(isBenchDialogueMode) {
+      if(e.code==='KeyE' || e.code==='Space') { advanceBenchDialogue(); }
+      return;
+    }
+    keys[e.code]=true;
+    if(e.code==='KeyJ'&&gameRunning&&!letterOpen)toggleJournal();
+    if((e.code==='KeyE' || e.code==='Space') && !player.sitting && (collectedLetters >= LETTERS.length)) {
+      if(Math.abs(player.x - BENCH_X) < SPW * 3.0) {
+        player.sitting = true;
+        player.facing = 1;
+        player.x = BENCH_X + 15;
+        startBenchDialogue();
+      }
+    }
+  });
+  document.addEventListener('keyup',e=>{keys[e.code]=false;});
+
+  buildJournalGrid();
+  requestAnimationFrame(gameLoop);
+}
+
+let letterOpen=false;
+function openLetter(lo){
+  lo.collected=true; collectedLetters++;
+  updateHUD(); updateJournalGrid();
+  document.getElementById('letterHeader').textContent=lo.letter.header;
+  document.getElementById('letterBody').textContent=lo.letter.body;
+  document.getElementById('letterPopup').style.display='flex';
+  letterOpen=true;
+}
+function closeLetter(){document.getElementById('letterPopup').style.display='none';letterOpen=false;}
+function updateHUD(){document.getElementById('hudLetters').textContent=`📄 Surat: ${collectedLetters} / ${LETTERS.length}`;}
+
+let journalOpen=false;
+function buildJournalGrid(){
+  const g=document.getElementById('journalGrid'); g.innerHTML='';
+  LETTERS.forEach(l=>{
+    const lo=gameLetterObjects.find(x=>x.id===l.id);
+    const slot=document.createElement('div');
+    slot.className='journal-slot'+(lo&&lo.collected?' collected':'');
+    slot.id=`jslot-${l.id}`;
+    const title = lo&&lo.collected ? l.shortTitle : '???';
+    slot.innerHTML=`<div class="journal-slot-num">Surat #${l.id}</div><div class="journal-slot-title">${title}</div>`;
+    if(lo&&lo.collected) slot.onclick=()=>readFromJournal(l);
+    g.appendChild(slot);
+  });
+}
+function updateJournalGrid(){
+  LETTERS.forEach(l=>{
+    const lo=gameLetterObjects.find(x=>x.id===l.id);
+    const slot=document.getElementById(`jslot-${l.id}`);
+    if(!slot)return;
+    if(lo&&lo.collected){
+      slot.className='journal-slot collected';
+      slot.querySelector('.journal-slot-title').textContent=l.shortTitle;
+      slot.onclick=()=>readFromJournal(l);
+    }
+  });
+  document.getElementById('journalStats').textContent=`${collectedLetters} / ${LETTERS.length} Surat Terkumpul`;
+}
+function readFromJournal(l){
+  document.getElementById('journalPopup').style.display='none';
+  journalOpen=false;
+  document.getElementById('letterHeader').textContent=l.header;
+  document.getElementById('letterBody').textContent=l.body;
+  document.getElementById('letterPopup').style.display='flex';
+  letterOpen=true;
+}
+function openJournal(){buildJournalGrid();updateJournalGrid();document.getElementById('journalPopup').style.display='flex';journalOpen=true;}
+function closeJournal(){document.getElementById('journalPopup').style.display='none';journalOpen=false;}
+function toggleJournal(){if(journalOpen)closeJournal();else openJournal();}
+
+let notifTO;
+function showNotif(msg){
+  if(isBenchDialogueMode) return;
+  const n=document.getElementById('notification');
+  n.textContent=msg; n.style.display='block'; n.style.opacity='1';
+  clearTimeout(notifTO);
+  notifTO=setTimeout(()=>{n.style.opacity='0';setTimeout(()=>n.style.display='none',500);},2800);
+}
+
+function drawSnoopy(cx,cy,facing,walkCycle,blinking,sitting,sitProgress){
+  ctx.save();
+  ctx.translate(cx,cy);
+  if(facing<0)ctx.scale(-1,1);
+  const S=currentScale * playerScaleModifier;
+  const sitY=sitting?4:0;
+  function px(x,y,col,w=1,h=1){
+    ctx.fillStyle=col;
+    ctx.fillRect(x*S-8*S, y*S+sitY*S, w*S, h*S);
+  }
+  const legSwing=sitting?0:Math.sin(walkCycle)*2.5;
+  const armSwing=sitting?0:Math.sin(walkCycle)*2;
+  if(!sitting){
+    const lLeg=Math.round(legSwing); const rLeg=-Math.round(legSwing);
+    px(5,15,'#111',2,1); px(5,16,'#fff',2,3); px(5,18+lLeg,'#111',3,2);
+    px(9,15,'#111',2,1); px(9,16,'#fff',2,3); px(9,18+rLeg,'#111',3,2);
+  } else {
+    px(4,14,'#fff',3,3); px(7,14,'#fff',3,3);
+    px(4,17,'#111',6,1);
+    px(2,17,'#111',2,2); px(12,17,'#111',2,2);
+  }
+  px(3,9,'#111',10,1);
+  px(2,10,'#111',1,6); px(13,10,'#111',1,6);
+  px(3,16,'#111',10,1);
+  px(3,10,'#fff',10,6);
+  px(4,9,'#cc2222',8,1);
+  px(3,9,'#cc2222',1,1); px(12,9,'#cc2222',1,1);
+  const lArm=sitting?1:Math.round(armSwing); const rArm=sitting?1:-Math.round(armSwing);
+  px(1,10+lArm,'#111',2,1); px(1,11+lArm,'#fff',2,3); px(0,13+lArm,'#111',3,2);
+  px(13,10+rArm,'#111',2,1); px(13,11+rArm,'#fff',2,3); px(13,13+rArm,'#111',3,2);
+  const hy=0;
+  px(3,hy+1,'#111',10,1);
+  px(2,hy+2,'#111',1,7); px(13,hy+2,'#111',1,7);
+  px(3,hy+9,'#111',10,1);
+  px(4,hy,'#111',8,1);
+  px(3,hy-1,'#111',9,1);
+  px(4,hy-2,'#111',7,1);
+  px(3,hy+2,'#fff',10,7);
+  px(4,hy+1,'#fff',8,1);
+  px(4,hy,'#fff',7,1);
+  px(4,hy-1,'#fff',6,1);
+  px(9,hy+6,'#fff',5,3);
+  px(8,hy+7,'#fff',6,2);
+  px(14,hy+5,'#111',2,1);
+  px(14,hy+6,'#111',2,3);
+  px(9,hy+8,'#111',6,1);
+  px(2,hy+2,'#111',3,2);
+  px(1,hy+3,'#111',2,4);
+  px(2,hy+7,'#111',1,2);
+  px(11,hy+1,'#111',3,1);
+  px(12,hy+2,'#111',2,3);
+  px(11,hy+5,'#111',1,1);
+  if(!blinking){ px(5,hy+3,'#111',2,2); } else { px(5,hy+4,'#111',2,1); }
+  ctx.restore();
+}
+
+function drawCharacterA(cx, cy, blinking) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  const S = currentScale * playerScaleModifier;
+  const sitY = 4;
+  function px(x,y,col,w=1,h=1){
+    ctx.fillStyle=col;
+    ctx.fillRect(x*S-8*S, y*S+sitY*S, w*S, h*S);
+  }
+  px(4,14,'#fff',3,3); px(7,14,'#fff',3,3);
+  px(4,17,'#111',6,1);
+  px(2,17,'#111',2,2); px(12,17,'#111',2,2);
+  px(0,9,'#e5b723',4,8);
+  px(-1,11,'#e5b723',2,5);
+  px(3,9,'#111',10,1);
+  px(2,10,'#111',1,6); px(13,10,'#111',1,6);
+  px(3,16,'#111',10,1);
+  px(3,10,'#fff',10,6);
+  px(3,9,'#e5b723',10,1);
+  px(1,11,'#111',2,1); px(1,12,'#fff',2,3); px(0,14,'#111',3,2);
+  px(13,11,'#111',2,1); px(13,12,'#fff',2,3); px(13,14,'#111',3,2);
+  const hy=0;
+  px(3,hy+1,'#111',10,1);
+  px(2,hy+2,'#111',1,7); px(13,hy+2,'#111',1,7);
+  px(3,hy+9,'#111',10,1);
+  px(4,hy,'#111',8,1);
+  px(3,hy-1,'#111',9,1);
+  px(4,hy-2,'#111',7,1);
+  px(3,hy+2,'#fff',10,7);
+  px(4,hy+1,'#fff',8,1);
+  px(4,hy,'#fff',7,1);
+  px(4,hy-1,'#fff',6,1);
+  px(9,hy+6,'#fff',5,3);
+  px(8,hy+7,'#fff',6,2);
+  px(14,hy+5,'#111',2,1);
+  px(14,hy+6,'#111',2,3);
+  px(9,hy+8,'#111',6,1);
+  px(2,hy+2,'#111',3,2);
+  px(1,hy+3,'#111',2,4);
+  px(2,hy+7,'#111',1,2);
+  px(11,hy+1,'#111',3,1);
+  px(12,hy+2,'#111',2,3);
+  px(11,hy+5,'#111',1,1);
+  px(4,hy+3,'#111',6,4);
+  px(3,hy+4,'#111',8,2);
+  if(!blinking){
+    px(6,hy+4,'#fff',2,2);
+    px(7,hy+4,'#000',1,2);
+  } else {
+    px(6,hy+5,'#111',2,1);
+  }
+  ctx.restore();
+}
+
+let lastTime=0;
+function gameLoop(ts){
+  if(!gameRunning)return;
+  const dt=Math.min((ts-lastTime)/16.67,3); lastTime=ts;
+  if(!letterOpen&&!journalOpen)update(dt);
+  draw(ts);
+  requestAnimationFrame(gameLoop);
+}
+
+function update(dt){
+  const left=keys['KeyA']||keys['ArrowLeft'];
+  const right=keys['KeyD']||keys['ArrowRight'];
+
+  // ── UPDATE isMovingLeft: true hanya saat A/← ditekan (bukan D/→) ──
+  isMovingLeft = left && !right;
+
+  if(!player.sitting){
+    if(left){player.vx=-SPEED;player.facing=-1;}
+    else if(right){player.vx=SPEED;player.facing=1;}
+    else player.vx=0;
+    if(player.vx!==0)player.walkCycle+=0.18*dt;
+  } else {
+    player.vx=0;
+    if(player.sitProgress<1)player.sitProgress=Math.min(1,player.sitProgress+0.05*dt);
+  }
+
+  player.blinkTimer-=dt;
+  if(player.blinkTimer<=0){player.blinking=!player.blinking;player.blinkTimer=player.blinking?3:80+Math.random()*60;}
+
+  player.x+=player.vx*dt;
+  if(player.x<HOUSE_LEFT+SPW/2)player.x=HOUSE_LEFT+SPW/2;
+  if(player.x>MAP_END_X)player.x=MAP_END_X;
+
+  playerScaleModifier = 1.0;
+  cliffHeightOffset = 0;
+  const canvasEl = document.getElementById('gameCanvas');
+  if (isBenchDialogueMode) {
+    canvasEl.style.transform = "scale(1.6) translateY(-120px)";
+  } else {
+    canvasEl.style.transform = "scale(1) translateY(0px)";
+  }
+
+  const groundOffset = getGroundYOffset(player.x + SPW / 2);
+  player.y=GROUND_Y- (SPH * playerScaleModifier) + groundOffset;
+
+  let targetCam;
+  if (isBenchDialogueMode) {
+    targetCam = (BENCH_X + 35) - W/2;
+  } else {
+    targetCam = player.x-W/3;
+  }
+  cameraX+=(targetCam-cameraX)*0.1;
+
+  // ── FIREWORK TIMER: hanya spawn saat tidak gerak ke kiri ──
+  if (!isMovingLeft) {
+    fireworkTimer += dt;
+    const currentSpawnRate = (player.x >= CLIFF_START) ? 45 : 180;
+    if (fireworkTimer >= currentSpawnRate) {
+      spawnFirework();
+      fireworkTimer = 0;
+    }
+  }
+
+  // ── SHOOTING STARS: pause saat gerak ke kiri ──
+  if (!isMovingLeft) {
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+      let ss = shootingStars[i];
+      ss.x -= ss.speed;
+      ss.y += ss.speed * 0.4;
+      ss.alpha -= ss.fadeSpeed;
+      if (ss.alpha <= 0 || ss.x < -100) { shootingStars.splice(i, 1); }
+    }
+  }
+
+  // ── FIREWORKS: pause saat gerak ke kiri ──
+  if (!isMovingLeft) {
+    for (let i = fireworks.length - 1; i >= 0; i--) {
+      let fw = fireworks[i];
+      fw.y -= fw.speed * dt;
+      if (fw.y <= fw.targetY) {
+        explodeFirework(fw.x, fw.y, fw.color, fw.isSpecial);
+        fireworks.splice(i, 1);
+      }
+    }
+
+    for (let i = fireworkParticles.length - 1; i >= 0; i--) {
+      let p = fireworkParticles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += p.gravity * dt;
+      p.alpha -= p.fade * dt;
+      
+      if (p.hasTrail && Math.random() > 0.4) {
+        p.alpha = Math.max(0.2, p.alpha - 0.05); 
+      }
+
+      if (p.alpha <= 0) { fireworkParticles.splice(i, 1); }
+    }
+  }
+
+  // ── PESAWAT: pause saat gerak ke kiri ──
+  if (!isMovingLeft) {
+    if(plane.active) {
+      plane.x -= plane.speed * dt;
+      plane.blinkTimer += dt;
+      if(plane.blinkTimer >= 20) {
+        plane.blinkState = !plane.blinkState;
+        plane.blinkTimer = 0;
+      }
+      if(plane.x < cameraX - 300) { plane.active = false; }
+    }
+  }
+
+  const interact = keys['KeyE']||keys['Space'];
+  if(interact&&!keys['_interactPrev']){
+    gameLetterObjects.forEach(lo=>{if(!lo.collected&&Math.abs(player.x-lo.x)<SPW*1.5)openLetter(lo);});
+  }
+  keys['_interactPrev']=interact;
+
+  gameLetterObjects.forEach(lo=>{
+    lo.bobTimer+=0.04*dt;
+    if(!lo.collected&&Math.abs(player.x-lo.x)<SPW){showNotif("📄 Tekan E / SPACE untuk membaca surat!");}
+  });
+
+  if(collectedLetters>=LETTERS.length && Math.abs(player.x - BENCH_X) < SPW * 3.0 && !player.sitting){
+    showNotif("🪑 Tekan [E] atau [SPACE] untuk Duduk Bersama A");
+  }
+}
+
+function toScreen(wx){return wx-cameraX;}
+
+function drawCozyHouse(hLeft, hRight, groundY) {
+  const houseW = hRight - hLeft;
+  const WALL_H = 160;
+  const ROOF_H = 80;
+  const wallTop = groundY - WALL_H;
+  const roofTip = wallTop - ROOF_H;
+
+  ctx.save();
+  ctx.globalAlpha = 0.18;
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.ellipse(hLeft + houseW/2, groundY + 6, houseW * 0.45, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  const overhang = 14;
+  ctx.fillStyle = '#5c3a22';
+  ctx.beginPath();
+  ctx.moveTo(hLeft - overhang, wallTop);
+  ctx.lineTo(hLeft + houseW/2, roofTip);
+  ctx.lineTo(hRight + overhang, wallTop);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  ctx.strokeStyle = '#3a2010';
+  ctx.lineWidth = 2;
+  for (let ry = wallTop - 10; ry > roofTip + 8; ry -= 10) {
+    const pct = (wallTop - ry) / ROOF_H;
+    const curW = (houseW + overhang*2) * (1 - pct);
+    const startX = hLeft + houseW/2 - curW/2;
+    ctx.beginPath();
+    ctx.moveTo(startX, ry);
+    ctx.lineTo(startX + curW, ry);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  ctx.fillStyle = '#7a4e2d';
+  ctx.fillRect(hLeft - overhang, wallTop - 4, houseW + overhang*2, 10);
+
+  const chimneyX = hLeft + houseW * 0.72;
+  const chimneyW = 20;
+  const chimneyH = 38;
+  ctx.fillStyle = '#6b3e22';
+  ctx.fillRect(chimneyX, roofTip + 18, chimneyW, chimneyH);
+  ctx.fillStyle = '#4a2a14';
+  ctx.fillRect(chimneyX - 4, roofTip + 14, chimneyW + 8, 8);
+  ctx.save();
+  ctx.globalAlpha = 0.12;
+  ctx.fillStyle = '#ccc';
+  ctx.beginPath(); ctx.arc(chimneyX + 10, roofTip + 4, 7, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(chimneyX + 14, roofTip - 4, 5, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  const wallG = ctx.createLinearGradient(hLeft, wallTop, hLeft, groundY);
+  wallG.addColorStop(0, '#d4a76a');
+  wallG.addColorStop(1, '#b8854a');
+  ctx.fillStyle = wallG;
+  ctx.fillRect(hLeft, wallTop, houseW, WALL_H);
+
+  ctx.save();
+  ctx.globalAlpha = 0.08;
+  ctx.strokeStyle = '#5a3010';
+  ctx.lineWidth = 1;
+  for (let by = wallTop + 14; by < groundY; by += 14) {
+    ctx.beginPath();
+    ctx.moveTo(hLeft, by);
+    ctx.lineTo(hRight, by);
+    ctx.stroke();
+  }
+  for (let brow = 0; brow < WALL_H / 14; brow++) {
+    const offset = (brow % 2 === 0) ? 0 : 18;
+    for (let bx = hLeft + offset; bx < hRight; bx += 36) {
+      ctx.beginPath();
+      ctx.moveTo(bx, wallTop + brow*14);
+      ctx.lineTo(bx, wallTop + (brow+1)*14);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  const win1X = hLeft + 20;
+  const win1Y = wallTop + 30;
+  const win1W = 56, win1H = 50;
+  const wgLeft = ctx.createRadialGradient(win1X + win1W/2, win1Y + win1H/2, 4, win1X + win1W/2, win1Y + win1H/2, 55);
+  wgLeft.addColorStop(0, 'rgba(255,200,80,0.5)');
+  wgLeft.addColorStop(1, 'transparent');
+  ctx.fillStyle = wgLeft;
+  ctx.fillRect(win1X - 20, win1Y - 20, win1W + 40, win1H + 40);
+  ctx.fillStyle = '#5a3010';
+  ctx.fillRect(win1X - 4, win1Y - 4, win1W + 8, win1H + 8);
+  ctx.fillStyle = '#1a1f50';
+  ctx.fillRect(win1X, win1Y, win1W, win1H);
+  ctx.fillStyle = 'rgba(255,200,100,0.25)';
+  ctx.fillRect(win1X + 2, win1Y + 2, win1W - 4, win1H - 4);
+  ctx.strokeStyle = '#5a3010';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(win1X + win1W/2, win1Y);
+  ctx.lineTo(win1X + win1W/2, win1Y + win1H);
+  ctx.moveTo(win1X, win1Y + win1H/2);
+  ctx.lineTo(win1X + win1W, win1Y + win1H/2);
+  ctx.stroke();
+  ctx.save();
+  ctx.globalAlpha = 0.3;
+  ctx.fillStyle = '#fff8e0';
+  ctx.fillRect(win1X + 2, win1Y + 2, 10, win1H - 4);
+  ctx.fillRect(win1X + win1W - 12, win1Y + 2, 10, win1H - 4);
+  ctx.restore();
+
+  const win2X = hRight - 70;
+  const win2Y = wallTop + 35;
+  const win2W = 38, win2H = 34;
+  const wgRight = ctx.createRadialGradient(win2X + win2W/2, win2Y + win2H/2, 2, win2X + win2W/2, win2Y + win2H/2, 38);
+  wgRight.addColorStop(0, 'rgba(255,180,60,0.4)');
+  wgRight.addColorStop(1, 'transparent');
+  ctx.fillStyle = wgRight;
+  ctx.fillRect(win2X - 16, win2Y - 16, win2W + 32, win2H + 32);
+  ctx.fillStyle = '#5a3010';
+  ctx.fillRect(win2X - 3, win2Y - 3, win2W + 6, win2H + 6);
+  ctx.fillStyle = '#1a1f50';
+  ctx.fillRect(win2X, win2Y, win2W, win2H);
+  ctx.fillStyle = 'rgba(255,200,100,0.2)';
+  ctx.fillRect(win2X + 2, win2Y + 2, win2W - 4, win2H - 4);
+  ctx.strokeStyle = '#5a3010';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(win2X + win2W/2, win2Y);
+  ctx.lineTo(win2X + win2W/2, win2Y + win2H);
+  ctx.moveTo(win2X, win2Y + win2H/2);
+  ctx.lineTo(win2X + win2W, win2Y + win2H/2);
+  ctx.stroke();
+
+  ctx.fillStyle = '#8b6040';
+  ctx.fillRect(hLeft - 40, groundY - 22, 50, 4);
+  ctx.fillRect(hLeft - 40, groundY - 14, 50, 4);
+  for (let px2 = hLeft - 40; px2 <= hLeft; px2 += 10) {
+    ctx.fillStyle = '#7a5030';
+    ctx.fillRect(px2, groundY - 24, 4, 24);
+  }
+
+  ctx.fillStyle = '#8b6a44';
+  ctx.fillRect(hLeft - 8, groundY - 6, houseW + 16, 10);
+  ctx.fillStyle = '#a07850';
+  ctx.fillRect(hLeft - 8, groundY - 8, houseW + 16, 4);
+}
+
+function drawParkedVehicle(ctx, scrX, groundY, v) {
+  ctx.save();
+  ctx.translate(scrX, groundY);
+  if (v.facing < 0) ctx.scale(-1, 1);
+
+  const colors = [
+    { body: '#4a5568', detail: '#2d3748', neon: '#63b3ed' },
+    { body: '#9b2c2c', detail: '#6b1d1d', neon: '#feb2b2' },
+    { body: '#234e52', detail: '#1d4044', neon: '#4fd1c5' }
+  ];
+  const c = colors[v.colorSeed];
+
+  if (v.type === 'motor') {
+    ctx.fillStyle = '#111';
+    ctx.fillRect(-16, -6, 6, 6);
+    ctx.fillRect(10, -6, 6, 6);
+    ctx.fillStyle = '#718096';
+    ctx.fillRect(-8, -4, 14, 3);
+    ctx.fillStyle = '#4a5568';
+    ctx.fillRect(0, -7, 6, 4);
+    ctx.fillStyle = c.body;
+    ctx.fillRect(-10, -12, 20, 6);
+    ctx.fillRect(-4, -15, 12, 4);
+    ctx.fillStyle = '#1a202c';
+    ctx.fillRect(-12, -13, 8, 2);
+    ctx.fillStyle = '#2d3748';
+    ctx.fillRect(10, -18, 2, 12);
+    ctx.fillRect(8, -19, 5, 2);
+    ctx.fillStyle = 'rgba(255, 230, 120, 0.4)';
+    ctx.fillRect(13, -17, 2, 2);
+  } else {
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-34, -10, 10, 10);
+    ctx.fillRect(18, -10, 10, 10);
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(-31, -7, 4, 4);
+    ctx.fillRect(21, -7, 4, 4);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(-42, -14, 80, 5);
+    ctx.fillStyle = c.detail;
+    ctx.fillRect(-42, -32, 44, 18);
+    ctx.fillStyle = c.body;
+    ctx.fillRect(-40, -30, 40, 16);
+    ctx.fillStyle = c.detail;
+    ctx.fillRect(2, -38, 36, 24);
+    ctx.fillStyle = c.body;
+    ctx.fillRect(4, -36, 32, 22);
+    ctx.fillStyle = '#1e1b4b';
+    ctx.fillRect(16, -33, 16, 10);
+    ctx.fillStyle = 'rgba(100, 150, 255, 0.2)';
+    ctx.fillRect(16, -33, 16, 10);
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
+    ctx.fillRect(36, -24, 3, 4);
+  }
+  ctx.restore();
+}
+
+function drawKelontongShop(ctx, scrX, groundY, shop) {
+  const sW = 150;
+  const sH = 105;
+  const sTop = groundY - sH;
+
+  ctx.save();
+  const neonGlow = ctx.createRadialGradient(scrX + sW/2, sTop + sH/2, 20, scrX + sW/2, sTop + sH/2, 110);
+  neonGlow.addColorStop(0, 'rgba(255, 165, 0, 0.25)');
+  neonGlow.addColorStop(1, 'transparent');
+  ctx.fillStyle = neonGlow;
+  ctx.fillRect(scrX - 30, sTop - 30, sW + 60, sH + 50);
+
+  ctx.fillStyle = '#2c2541'; 
+  ctx.fillRect(scrX, sTop, sW, sH);
+
+  ctx.fillStyle = '#a62626';
+  ctx.fillRect(scrX - 6, sTop - 4, sW + 12, 12);
+  ctx.fillStyle = '#ffffff';
+  for(let xOff = scrX - 2; xOff < scrX + sW + 6; xOff += 16) {
+    ctx.fillRect(xOff, sTop + 4, 6, 4);
+  }
+
+  ctx.fillStyle = '#111';
+  ctx.fillRect(scrX + 10, sTop + 14, sW - 20, 18);
+  ctx.strokeStyle = '#ffe96e'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(scrX + 10, sTop + 14, sW - 20, 18);
+  
+  ctx.fillStyle = '#ffe96e';
+  ctx.font = '5px "Press Start 2P"';
+  ctx.textAlign = 'center';
+  ctx.fillText("KOPERASI DESA MERAH PUTIH", scrX + sW/2, sTop + 26);
+
+  ctx.fillStyle = '#0d0b18';
+  ctx.fillRect(scrX + 12, sTop + 42, sW - 24, sH - 46);
+  ctx.fillStyle = 'rgba(255, 210, 120, 0.2)';
+  ctx.fillRect(scrX + 14, sTop + 44, sW - 28, sH - 50);
+
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(scrX + 18, groundY - 32, 22, 28);
+  ctx.fillStyle = '#ef4444'; ctx.fillRect(scrX + 22, groundY - 28, 4, 8);
+  ctx.fillStyle = '#fbbf24'; ctx.fillRect(scrX + 28, groundY - 28, 4, 8);
+  ctx.fillStyle = '#ef4444'; ctx.fillRect(scrX + 34, groundY - 28, 4, 8);
+  ctx.fillStyle = '#fbbf24'; ctx.fillRect(scrX + 24, groundY - 18, 4, 8);
+  ctx.fillStyle = '#ef4444'; ctx.fillRect(scrX + 30, groundY - 18, 4, 8);
+
+  for(let cCol = 0; cCol < 3; cCol++) {
+    for(let cRow = 0; cRow < 4; cRow++) {
+      ctx.fillStyle = (cCol + cRow) % 2 === 0 ? '#3b82f6' : '#10b981';
+      ctx.fillRect(scrX + 80 + cCol * 14, sTop + 48 + cRow * 10, 8, 7);
+    }
+  }
+
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(scrX + 50, groundY - 20, 24, 20);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(scrX + 125, groundY - 18, 16, 18);
+  ctx.fillStyle = '#cbd5e1'; ctx.fillRect(scrX + 128, groundY - 22, 10, 4);
+
+  const floorGlow = ctx.createLinearGradient(scrX, groundY, scrX, groundY + 16);
+  floorGlow.addColorStop(0, 'rgba(255, 235, 170, 0.25)');
+  floorGlow.addColorStop(1, 'transparent');
+  ctx.fillStyle = floorGlow;
+  ctx.fillRect(scrX - 10, groundY, sW + 20, 14);
+
+  ctx.restore();
+}
+
+function drawMalioboroBench(ctx, scrX, groundY) {
+  const bW = 64;
+  const bH = 26;
+  const bTop = groundY - bH;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.fillRect(scrX - 4, groundY - 2, bW + 8, 3);
+
+  ctx.fillStyle = '#062f1d';
+  ctx.fillRect(scrX, bTop + 10, 4, 16);
+  ctx.fillRect(scrX + bW - 4, bTop + 10, 4, 16);
+  ctx.fillRect(scrX - 2, bTop, 4, 24);
+  ctx.fillRect(scrX + bW - 2, bTop, 4, 24);
+
+  ctx.fillRect(scrX - 3, bTop + 8, 6, 3);
+  ctx.fillRect(scrX + bW - 3, bTop + 8, 6, 3);
+
+  ctx.fillStyle = '#d4af37';
+  ctx.fillRect(scrX - 2, bTop - 3, 4, 3);
+  ctx.fillRect(scrX + bW - 2, bTop - 3, 4, 3);
+
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(scrX + 2, bTop + 10, bW - 4, 3);
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(scrX + 2, bTop + 13, bW - 4, 3);
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(scrX + 2, bTop + 16, bW - 4, 3);
+
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(scrX + 2, bTop + 4, bW - 4, 3);
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(scrX + 2, bTop + 8, bW - 4, 3);
+
+  ctx.restore();
+}
+
+function drawChurch(ctx, scrX, groundY) {
+  const chW = 200;
+  const chH = 220;
+  const wallTop = groundY - chH;
+
+  ctx.save();
+  ctx.globalAlpha = 0.2;
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.ellipse(scrX + chW/2, groundY + 4, chW * 0.55, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = '#1a192b'; 
+  ctx.fillRect(scrX, groundY - 140, chW, 140);
+
+  const spireW = 54;
+  const spireX = scrX + (chW / 2) - (spireW / 2);
+  ctx.fillStyle = '#141324';
+  ctx.fillRect(spireX, wallTop, spireW, chH);
+
+  ctx.fillStyle = '#0c0b17';
+  ctx.beginPath();
+  ctx.moveTo(spireX - 6, wallTop);
+  ctx.lineTo(scrX + chW/2, wallTop - 80);
+  ctx.lineTo(spireX + spireW + 6, wallTop);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(scrX - 8, groundY - 140);
+  ctx.lineTo(spireX, wallTop + 40);
+  ctx.lineTo(spireX, groundY - 140);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(spireX + spireW, wallTop + 40);
+  ctx.lineTo(scrX + chW + 8, groundY - 140);
+  ctx.lineTo(spireX + spireW, groundY - 140);
+  ctx.closePath();
+  ctx.fill();
+
+  const crossX = scrX + chW/2;
+  const crossY = wallTop - 50;
+  
+  const crossGlow = ctx.createRadialGradient(crossX, crossY, 2, crossX, crossY, 40);
+  crossGlow.addColorStop(0, 'rgba(255, 235, 150, 0.4)');
+  crossGlow.addColorStop(1, 'transparent');
+  ctx.fillStyle = crossGlow;
+  ctx.beginPath(); ctx.arc(crossX, crossY, 40, 0, Math.PI*2); ctx.fill();
+
+  ctx.fillStyle = '#ffeaa7';
+  ctx.fillRect(crossX - 3, crossY - 20, 6, 35);
+  ctx.fillRect(crossX - 14, crossY - 10, 28, 6);
+
+  const winW = 24, winH = 50;
+  const winX = scrX + chW/2 - winW/2;
+  const winY = wallTop + 70;
+  
+  ctx.fillStyle = '#08070f';
+  ctx.fillRect(winX - 3, winY - 3, winW + 6, winH + 6);
+  ctx.beginPath();
+  ctx.arc(winX + winW/2, winY, winW/2 + 3, Math.PI, 0);
+  ctx.fill();
+
+  ctx.fillStyle = '#3c245c';
+  ctx.fillRect(winX, winY, winW, winH);
+  ctx.beginPath();
+  ctx.arc(winX + winW/2, winY, winW/2, Math.PI, 0);
+  ctx.fill();
+  
+  ctx.fillStyle = '#633b94';
+  ctx.fillRect(winX + 4, winY + 10, winW - 8, winH - 14);
+
+  const drW = 36, drH = 54;
+  const drX = scrX + chW/2 - drW/2;
+  const drY = groundY - drH;
+  ctx.fillStyle = '#0a0912';
+  ctx.fillRect(drX - 4, drY - 4, drW + 8, drH + 4);
+  ctx.fillStyle = '#3d2414';
+  ctx.fillRect(drX, drY, drW, drH);
+  
+  ctx.fillStyle = '#0a0912';
+  ctx.beginPath();
+  ctx.arc(drX + drW/2, drY, drW/2, Math.PI, 0);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawPixelTree(scrX, groundY, treeH, treeW, variant) {
+  const trunkW = 6;
+  const trunkH = Math.floor(treeH * 0.35);
+  const crownH = treeH - trunkH;
+  const trunkX = scrX - trunkW/2;
+  const trunkY = groundY - trunkH;
+
+  ctx.fillStyle = '#2e1a08';
+  ctx.fillRect(trunkX, trunkY, trunkW, trunkH);
+  ctx.fillStyle = '#3d2510';
+  ctx.fillRect(trunkX + 1, trunkY + 2, 2, trunkH - 4);
+
+  const crownColors = variant === 0
+    ? ['#0d2208','#143010','#1a3e14','#1f4a18']
+    : variant === 1
+    ? ['#0a1f18','#122a20','#183428','#1d3e2f']
+    : ['#120d20','#1a1230','#221540','#28184a'];
+
+  const l0Y = groundY - trunkH - crownH;
+  const l0W = treeW;
+  ctx.fillStyle = crownColors[0];
+  ctx.fillRect(scrX - l0W/2, l0Y + crownH*0.55, l0W, crownH*0.45);
+
+  const l1W = Math.floor(treeW * 0.8);
+  ctx.fillStyle = crownColors[1];
+  ctx.fillRect(scrX - l1W/2, l0Y + crownH*0.3, l1W, crownH*0.4);
+
+  const l2W = Math.floor(treeW * 0.55);
+  ctx.fillStyle = crownColors[2];
+  ctx.fillRect(scrX - l2W/2, l0Y + crownH*0.1, l2W, crownH*0.3);
+
+  ctx.fillStyle = crownColors[3];
+  ctx.beginPath();
+  ctx.moveTo(scrX, l0Y);
+  ctx.lineTo(scrX - l2W/3, l0Y + crownH*0.15);
+  ctx.lineTo(scrX + l2W/3, l0Y + crownH*0.15);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(255,255,200,0.04)';
+  ctx.fillRect(scrX - 3, l0Y + crownH*0.1, 5, crownH*0.25);
+}
+
+function draw(ts){
+  ctx.clearRect(0,0,W,H);
+  ctx.save();
+
+  const isInside=player.x<HOUSE_RIGHT;
+  const doorT=Math.max(0,Math.min(1,(player.x-DOOR_X)/300));
+
+  const skyG=ctx.createLinearGradient(0,0,0,GROUND_Y);
+  skyG.addColorStop(0,isInside?'#0a0a1a':'#020210');
+  skyG.addColorStop(1,isInside?'#1a0a2a':'#0a0318');
+  ctx.fillStyle=skyG; ctx.fillRect(0,0,W,GROUND_Y);
+
+  if(!isInside||doorT>0){
+    const sa=isInside?doorT:1;
+    ctx.save();
+    if (!isInside) {
+      const _skyClip = toScreen(HOUSE_RIGHT);
+      ctx.beginPath(); ctx.rect(Math.max(0, _skyClip), 0, W, H); ctx.clip();
+    }
+    stars3d.forEach(s=>{
+      const sx=s.wx-cameraX*0.25;
+      if(sx<-20||sx>W+20)return;
+      const tw=0.6+0.4*Math.sin(ts*0.001*s.ts+s.to);
+      ctx.save();ctx.globalAlpha=sa*tw;ctx.fillStyle='#fff';
+      ctx.beginPath();ctx.arc(sx,s.sy,s.sz,0,Math.PI*2);ctx.fill();ctx.restore();
+    });
+    ctx.restore();
+
+    if(plane.active) {
+      ctx.save();
+      ctx.globalAlpha = sa * 0.85;
+      const pscrX = toScreen(plane.x);
+      ctx.fillStyle = '#1c1f38';
+      ctx.fillRect(pscrX - 30, plane.y, 30, 6);
+      ctx.beginPath();
+      ctx.moveTo(pscrX - 30, plane.y);
+      ctx.lineTo(pscrX - 38, plane.y + 3);
+      ctx.lineTo(pscrX - 30, plane.y + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(pscrX - 4, plane.y - 6, 4, 6);
+      ctx.fillRect(pscrX - 24, plane.y + 6, 16, 4);
+      ctx.fillRect(pscrX - 9, plane.y - 3, 7, 3);
+      ctx.fillStyle = plane.blinkState ? '#ff3333' : '#880000';
+      ctx.fillRect(pscrX - 38, plane.y + 2, 2, 2);
+      ctx.fillStyle = plane.blinkState ? '#33ff33' : '#008800';
+      ctx.fillRect(pscrX - 16, plane.y + 10, 2, 2);
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.globalAlpha = sa;
+    shootingStars.forEach(ss => {
+      ctx.strokeStyle = `rgba(255, 235, 170, ${ss.alpha})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(ss.x, ss.y);
+      ctx.lineTo(ss.x + ss.length, ss.y - ss.length * 0.4);
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    ctx.save();
+    fireworks.forEach(fw => {
+      ctx.fillStyle = fw.color;
+      ctx.fillRect(toScreen(fw.x), fw.y, 3, 8);
+    });
+    fireworkParticles.forEach(p => {
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(toScreen(p.x), p.y, 3, 3);
+    });
+    ctx.restore();
+
+    const mx=W*0.78-cameraX*0.04,my=H*0.1;
+    ctx.save();ctx.globalAlpha=isInside?doorT:0.92;
+    const mg=ctx.createRadialGradient(mx,my,8,mx,my,55); mg.addColorStop(0,'rgba(255,240,180,0.2)'); mg.addColorStop(1,'transparent');
+    ctx.fillStyle=mg;ctx.beginPath();ctx.arc(mx,my,55,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f8e8b0';ctx.beginPath();ctx.arc(mx,my,22,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(0,0,30,0.4)';ctx.beginPath();ctx.arc(mx+7,my-3,19,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+
+  const hLeft=toScreen(HOUSE_LEFT), hRight_scr=toScreen(HOUSE_RIGHT);
+  const houseW_scr=hRight_scr-hLeft;
+
+  ctx.save();
+  const clipLeft = Math.max(0, hLeft);
+  const clipRight = Math.min(W, hRight_scr);
+  const clipW = clipRight - clipLeft;
+  if (clipW > 0) {
+    ctx.beginPath();
+    ctx.rect(clipLeft, 0, clipW, H);
+    ctx.clip();
+  }
+
+  ctx.fillStyle='#2a1a30'; ctx.fillRect(hLeft,0,houseW_scr,GROUND_Y);
+  ctx.globalAlpha=0.12; ctx.fillStyle='#8060a0';
+  for(let wy=20;wy<GROUND_Y;wy+=32) for(let wx=hLeft;wx<houseW_scr+hLeft;wx+=32) ctx.fillRect(wx+6,wy,18,18);
+  ctx.globalAlpha=1;
+  const fG=ctx.createLinearGradient(0,GROUND_Y,0,H);
+  fG.addColorStop(0,'#2d1f10');fG.addColorStop(1,'#1a1008');
+  ctx.fillStyle=fG;ctx.fillRect(hLeft,GROUND_Y,houseW_scr,H-GROUND_Y);
+  ctx.strokeStyle='#3d2a14';ctx.lineWidth=2;
+  for(let px2=hLeft-((hLeft%50+50)%50);px2<hRight_scr;px2+=50){ctx.beginPath();ctx.moveTo(px2,GROUND_Y);ctx.lineTo(px2,H);ctx.stroke();}
+  ctx.fillStyle='#3a2510';ctx.fillRect(hLeft,GROUND_Y,houseW_scr,8);
+  ctx.fillStyle='#2a1a30';ctx.fillRect(hLeft,0,houseW_scr,10);
+  ctx.fillStyle='#140c1a';ctx.fillRect(hLeft-28,0,28,H);
+  ctx.restore();
+
+  if(!isInside||doorT>0){
+    ctx.save();
+    ctx.globalAlpha = isInside ? doorT : 0.85;
+    outsideBuildings.forEach(b=>{
+      if(b.x < HOUSE_RIGHT + 100) return;
+      if(b.x > LAMP_X + 40) return;
+      const bsx=b.x-cameraX*0.55;
+      if(bsx>W+20||bsx+b.w<-20)return;
+      const bsy=GROUND_Y-b.h;
+      ctx.fillStyle=b.col;ctx.fillRect(bsx,bsy,b.w,b.h);
+      ctx.fillStyle='#0d0d1e';
+      ctx.beginPath();ctx.moveTo(bsx-4,bsy);ctx.lineTo(bsx+b.w/2,bsy-22);ctx.lineTo(bsx+b.w+4,bsy);ctx.fill();
+      b.wgrid.forEach((row,ri)=>row.forEach((lit,ci)=>{
+        if(!lit)return;
+        const wx=bsx+6+ci*26,wy=bsy+8+ri*26;
+        if(b.hasLight){
+          const wg=ctx.createRadialGradient(wx+5,wy+5,0,wx+5,wy+5,14);
+          wg.addColorStop(0,b.wcol);wg.addColorStop(1,'transparent');
+          ctx.fillStyle=wg;ctx.fillRect(wx-5,wy-5,20,20);
+        }
+        ctx.fillStyle=b.hasLight?b.wcol:'#111';ctx.fillRect(wx,wy,10,10);
+      }));
+    });
+    ctx.restore();
+  }
+
+  if(!isInside || doorT > 0) {
+    ctx.save();
+    ctx.globalAlpha = isInside ? doorT : 1;
+    kelontongShops.forEach(shop => {
+      const shopScrX = toScreen(shop.x);
+      if(shopScrX > -200 && shopScrX < W + 200) {
+        drawKelontongShop(ctx, shopScrX, GROUND_Y, shop);
+      }
+    });
+    ctx.restore();
+  }
+
+  if(!isInside || doorT > 0) {
+    ctx.save();
+    ctx.globalAlpha = isInside ? doorT : 1;
+    const churchScrX = toScreen(CHURCH_X);
+    if(churchScrX > -250 && churchScrX < W + 250) {
+      drawChurch(ctx, churchScrX, GROUND_Y);
+    }
+    ctx.restore();
+  }
+
+  if(!isInside){
+    drawCozyHouse(hLeft, hRight_scr, GROUND_Y);
+  } else if(doorT > 0) {
+    ctx.save();
+    ctx.globalAlpha = doorT;
+    drawCozyHouse(hLeft, hRight_scr, GROUND_Y);
+    ctx.restore();
+  }
+
+  {
+    const dsx = toScreen(DOOR_X);
+    const dW=44, dH=74, dTop=GROUND_Y-dH;
+    ctx.fillStyle='#5a3010';
+    ctx.fillRect(dsx-5, dTop-5, dW+10, dH+5);
+    ctx.fillStyle='#7a4820';
+    ctx.fillRect(dsx, dTop, dW-8, dH);
+    ctx.fillStyle='#6a3a14';
+    ctx.fillRect(dsx+4, dTop+6, dW-18, 28);
+    ctx.fillRect(dsx+4, dTop+38, dW-18, 22);
+    ctx.fillStyle='#ffd060';
+    ctx.beginPath(); ctx.arc(dsx+dW-14, GROUND_Y-36, 4, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle='#0a0a1e';
+    ctx.fillRect(dsx+8, dTop-22, 26, 16);
+    ctx.fillStyle='#1a2050';
+    ctx.fillRect(dsx+10, dTop-20, 10, 12);
+    ctx.strokeStyle='#5a3010'; ctx.lineWidth=2;
+    ctx.strokeRect(dsx+8, dTop-22, 26, 16);
+    const potX = dsx - 24, potY = GROUND_Y - 20;
+    ctx.fillStyle='#8b4513'; ctx.fillRect(potX, potY, 14, 14);
+    ctx.fillStyle='#228B22'; ctx.beginPath(); ctx.arc(potX+7, potY-4, 7, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle='#ff6688'; ctx.beginPath(); ctx.arc(potX+7, potY-10, 3, 0, Math.PI*2); ctx.fill();
+  }
+
+  const tX=toScreen(-420);
+  if(tX>hLeft&&tX<hRight_scr){
+    ctx.fillStyle='#5a3a18';ctx.fillRect(tX,GROUND_Y-36,60,7);ctx.fillRect(tX+5,GROUND_Y-29,8,29);ctx.fillRect(tX+47,GROUND_Y-29,8,29);
+    ctx.fillStyle='#ffd060';ctx.beginPath();ctx.arc(tX+30,GROUND_Y-50,8,0,Math.PI*2);ctx.fill();
+    const lg=ctx.createRadialGradient(tX+30,GROUND_Y-50,0,tX+30,GROUND_Y-50,50); lg.addColorStop(0,'rgba(255,210,70,0.25)'); lg.addColorStop(1,'transparent');
+    ctx.fillStyle=lg;ctx.beginPath();ctx.arc(tX+30,GROUND_Y-50,50,0,Math.PI*2);ctx.fill();
+  }
+
+  const gLeft=isInside?toScreen(HOUSE_RIGHT):0;
+  const currentGroundY = GROUND_Y - cliffHeightOffset;
+  const boundaryScreenX = toScreen(LAMP_X + 40);
+  const groundWidth = Math.max(0, boundaryScreenX - gLeft);
+
+  ctx.fillStyle='#140e06';
+  if (groundWidth > 0) ctx.fillRect(gLeft, currentGroundY, groundWidth, H - currentGroundY);
+  ctx.fillStyle='#2a1e10';
+  if (groundWidth > 0) ctx.fillRect(gLeft, currentGroundY, groundWidth, 12);
+
+  const rivScreenX = toScreen(RIVER_X);
+  if(rivScreenX > -RIVER_WIDTH - 100 && rivScreenX < W + 100) {
+    ctx.save();
+    const waterG = ctx.createLinearGradient(rivScreenX, currentGroundY+12, rivScreenX, H);
+    waterG.addColorStop(0, '#0d1a2d'); waterG.addColorStop(0.5, '#081020'); waterG.addColorStop(1, '#040810');
+    ctx.fillStyle = waterG;
+    ctx.fillRect(rivScreenX, currentGroundY+12, RIVER_WIDTH, H - currentGroundY - 12);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    for(let sy=currentGroundY+30; sy<H; sy+=25) {
+      let shift = (Math.sin(ts*0.002 + sy) * 12);
+      ctx.fillRect(rivScreenX + 20 + ((sy*7)%100) + shift, sy, 40, 2);
+      ctx.fillRect(rivScreenX + 140 + ((sy*3)%80) - shift, sy+10, 30, 2);
+    }
+    ctx.fillStyle = '#0a0502';
+    ctx.fillRect(rivScreenX - 8, currentGroundY+12, 12, H - currentGroundY);
+    ctx.fillRect(rivScreenX + RIVER_WIDTH - 4, currentGroundY+12, 12, H - currentGroundY);
+    ctx.fillStyle = '#1c1510';
+    ctx.fillRect(rivScreenX + RIVER_WIDTH/2 - 10, currentGroundY+12, 20, H-currentGroundY);
+    ctx.fillStyle = '#422815';
+    ctx.fillRect(rivScreenX - 15, currentGroundY, RIVER_WIDTH + 30, 14);
+    ctx.fillStyle = '#26150a';
+    ctx.fillRect(rivScreenX - 15, currentGroundY+14, RIVER_WIDTH + 30, 4);
+    ctx.strokeStyle = '#5c3a21'; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(rivScreenX - 10, currentGroundY - 14);
+    ctx.lineTo(rivScreenX + RIVER_WIDTH + 10, currentGroundY - 14);
+    ctx.stroke();
+    ctx.fillStyle = '#422815';
+    for(let tx=rivScreenX - 10; tx <= rivScreenX + RIVER_WIDTH + 10; tx += 35) {
+      ctx.fillRect(tx, currentGroundY - 14, 4, 14);
+    }
+    ctx.restore();
+  }
+
+  if(!isInside || doorT > 0) {
+    ctx.save();
+    ctx.globalAlpha = isInside ? doorT : 1;
+    ctx.strokeStyle = '#08050e'; ctx.lineWidth = 1.5;
+    for(let i=0; i<streetDecorations.length - 1; i++) {
+      const p1 = toScreen(streetDecorations[i].x); const p2 = toScreen(streetDecorations[i+1].x);
+      if(p2 < -50 || p1 > W + 50) continue;
+      const startY = currentGroundY - 96; const endY = currentGroundY - 96; const midX = (p1 + p2) / 2; const midY = startY + 16;
+      ctx.beginPath(); ctx.moveTo(p1, startY); ctx.quadraticCurveTo(midX, midY, p2, endY); ctx.stroke();
+    }
+    streetDecorations.forEach(decor => {
+      const scrX = toScreen(decor.x); if(scrX < -60 || scrX > W + 60) return;
+      if(decor.type === 'utility_pole') {
+        ctx.fillStyle = '#261b14'; ctx.fillRect(scrX - 3, currentGroundY - 100, 6, 100);
+        ctx.fillStyle = '#422e22'; ctx.fillRect(scrX - 18, currentGroundY - 96, 36, 6);
+        ctx.fillStyle = '#4c5257'; ctx.fillRect(scrX - 14, currentGroundY - 104, 4, 8); ctx.fillRect(scrX + 10, currentGroundY - 104, 4, 8);
+      } else {
+        ctx.fillStyle = '#3a3430'; ctx.fillRect(scrX - 2, currentGroundY - 76, 5, 76); ctx.fillRect(scrX - 2, currentGroundY - 76, 16, 4);
+        ctx.fillStyle = '#ffd060'; ctx.fillRect(scrX + 8, currentGroundY - 72, 8, 8);
+        const streetLampG = ctx.createRadialGradient(scrX + 12, currentGroundY - 68, 0, scrX + 12, currentGroundY - 68, 50); streetLampG.addColorStop(0, 'rgba(255,220,90,0.35)'); streetLampG.addColorStop(1, 'transparent');
+        ctx.fillStyle = streetLampG; ctx.beginPath(); ctx.arc(scrX + 12, currentGroundY - 68, 50, 0, Math.PI*2); ctx.fill();
+      }
+    });
+    ctx.restore();
+  }
+
+  if(!isInside || doorT > 0) {
+    ctx.save();
+    ctx.globalAlpha = isInside ? doorT : 1;
+    parkedVehicles.forEach(v => {
+      const vScrX = toScreen(v.x);
+      if(vScrX < -80 || vScrX > W + 80) return;
+      drawParkedVehicle(ctx, vScrX, currentGroundY, v);
+    });
+    ctx.restore();
+  }
+
+  if(!isInside || doorT > 0) {
+    ctx.save();
+    ctx.globalAlpha = isInside ? doorT : 1;
+    malioboroBenches.forEach(b => {
+      const bScrX = toScreen(b.x);
+      if(bScrX > -100 && bScrX < W + 100) {
+        drawMalioboroBench(ctx, bScrX, currentGroundY);
+      }
+    });
+    ctx.restore();
+  }
+
+  if(toScreen(CLIFF_START)<W+200){
+    const csx=toScreen(CLIFF_START);
+    ctx.fillStyle='#1a1208';
+    ctx.beginPath();
+    ctx.moveTo(Math.max(0,csx), currentGroundY);
+    const cLen=CLIFF_EDGE-CLIFF_START;
+    for(let i=0; i<=cLen; i+=10){
+      const progress = i / cLen;
+      const gy2 = currentGroundY - (progress * 36);
+      ctx.lineTo(csx+i, gy2);
+    }
+    const edgeSx = toScreen(CLIFF_EDGE);
+    const mapEndSx = toScreen(LAMP_X + 40);
+    ctx.lineTo(edgeSx, currentGroundY-36);
+    ctx.lineTo(mapEndSx, currentGroundY-36);
+    ctx.lineTo(mapEndSx, H);
+    ctx.lineTo(Math.max(0,csx), H);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle='#241a0e';
+    const cliffTopWidth = Math.max(0, mapEndSx - toScreen(CLIFF_START));
+    if (cliffTopWidth > 0) ctx.fillRect(toScreen(CLIFF_START), currentGroundY-2, cliffTopWidth, 4);
+
+    for(let gx=CLIFF_START; gx<LAMP_X + 40; gx+=15){
+      const sx2=toScreen(gx); if(sx2<0||sx2>W)continue;
+      const gy3 = currentGroundY + (gx >= CLIFF_START && gx <= CLIFF_EDGE ? -(((gx - CLIFF_START) / (CLIFF_EDGE - CLIFF_START)) * 36) : -36);
+      const gh=3+(gx%6);
+      ctx.fillStyle=`hsl(120,${18+gx%12}%,${11+gx%6}%)`; ctx.fillRect(sx2, gy3-gh, 2, gh);
+    }
+
+    const bsx=toScreen(BENCH_X);
+    const benchY=(currentGroundY-36);
+    if(bsx>-100&&bsx<W+100){
+      ctx.fillStyle='#5a3a18'; ctx.fillRect(bsx,benchY-14,6,14); ctx.fillRect(bsx+42,benchY-14,6,14); ctx.fillRect(bsx+82,benchY-14,6,14);
+      ctx.fillStyle='#7a4a20'; ctx.fillRect(bsx-6,benchY-16,94,8);
+      ctx.fillStyle='#6a4018'; ctx.fillRect(bsx-6,benchY-30,94,6); ctx.fillRect(bsx-6,benchY-38,94,6);
+      ctx.fillRect(bsx+4,benchY-38,5,24); ctx.fillRect(bsx+24,benchY-38,5,24); ctx.fillRect(bsx+44,benchY-38,5,24); ctx.fillRect(bsx+64,benchY-38,5,24); ctx.fillRect(bsx+80,benchY-38,5,24);
+    }
+
+    const lpx=toScreen(LAMP_X);
+    if(lpx>-50&&lpx<W+100){
+      const lpY=(currentGroundY-36);
+      ctx.fillStyle='#4a4020';ctx.fillRect(lpx-3,lpY-80,7,80);
+      ctx.fillStyle='#4a4020';ctx.fillRect(lpx-3,lpY-80,30,7);ctx.fillRect(lpx+24,lpY-80,7,20);
+      ctx.fillStyle='#3a3010';ctx.fillRect(lpx+18,lpY-68,18,22);
+      ctx.fillStyle='#ffe96e';ctx.fillRect(lpx+20,lpY-66,14,18);
+      const lampG=ctx.createRadialGradient(lpx+27,lpY-57,0,lpx+27,lpY-57,80);
+      lampG.addColorStop(0,'rgba(255,230,80,0.45)');lampG.addColorStop(0.5,'rgba(255,200,50,0.15)');lampG.addColorStop(1,'transparent');
+      ctx.fillStyle=lampG;ctx.beginPath();ctx.arc(lpx+27,lpY-57,80,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#3a3010';ctx.fillRect(lpx-7,lpY-8,18,8);ctx.fillRect(lpx-5,lpY-14,14,8);
+    }
+
+    const edgeSx2 = toScreen(CLIFF_EDGE);
+    if (edgeSx2 < W + 3500) {
+      ctx.save();
+      ctx.globalAlpha = 0.85;
+      for (let cb = 0; cb < 60; cb++) {
+        const cbx = edgeSx2 + 40 + cb * 45;
+        const cbh = 65 + (Math.sin(cb * 2.3) * 35 + 40);
+        const cby = H - cbh - 15;
+        if (cbx > W + 3500) break;
+        ctx.fillStyle = `hsl(${230+cb%15}, 25%, ${4+cb%5}%)`;
+        ctx.fillRect(cbx, cby, 36, cbh);
+        for (let cwr = 0; cwr < Math.floor(cbh/14); cwr++) {
+          for (let cwc = 0; cwc < 2; cwc++) {
+            if ((cb + cwr + cwc) % 3 === 0) {
+              ctx.fillStyle = `hsl(${45+(cb%4)*12}, 95%, 60%)`;
+              ctx.fillRect(cbx + 6 + cwc * 16, cby + 8 + cwr * 12, 5, 5);
+            }
+          }
+        }
+      }
+      ctx.restore();
+      const cityG = ctx.createLinearGradient(edgeSx2, H-180, edgeSx2, H);
+      cityG.addColorStop(0, 'rgba(255,150,45,0.15)'); cityG.addColorStop(1, 'rgba(5,2,18,0.8)');
+      const cityWidth = Math.max(0, (W + 2500) - edgeSx2);
+      if (cityWidth > 0) {
+        ctx.fillStyle = cityG; ctx.fillRect(edgeSx2, H-220, cityWidth, 220);
+      }
+    }
+  }
+
+  if(!isInside||doorT>0){
+    ctx.save();ctx.globalAlpha=isInside?doorT:1;
+    for(let gx=450;gx<cameraX+W+500;gx+=26+(gx%38)){
+      const sx2=toScreen(gx);if(sx2<-10||sx2>W+10)continue;
+      if(gx > RIVER_X - 10 && gx < RIVER_X + RIVER_WIDTH + 10) continue;
+      if(gx>CLIFF_START)continue;
+      const gh=5+(gx%10);
+      ctx.fillStyle=`hsl(120,${14+gx%18}%,${9+gx%7}%)`;ctx.fillRect(sx2,currentGroundY-gh,3,gh);
+    }
+    const gardenPs=[620,1150,1800,2500,3700,4500,5300,6100,6900,7400];
+    gardenPs.forEach(gp=>{
+      if(gp>CLIFF_START)return;
+      const sx2=toScreen(gp);if(sx2<-120||sx2>W+120)return;
+      ctx.fillStyle='#1a0e06';ctx.fillRect(sx2,currentGroundY-5,70,5);
+      for(let pi=0;pi<4;pi++){const px2=sx2+8+pi*14,ph=8+(pi*6%10);ctx.fillStyle=`hsl(120,${18+pi*5}%,${11+pi*2}%)`;ctx.fillRect(px2,currentGroundY-ph-5,4,ph);ctx.fillStyle='hsl(120,28%,16%)';ctx.fillRect(px2-2,currentGroundY-ph-9,8,5);}
+    });
+    ctx.restore();
+
+    if(!isInside||doorT>0){
+      ctx.save();
+      ctx.globalAlpha = isInside ? doorT : 1;
+      treePositions.forEach(t => {
+        const sx2 = toScreen(t.x);
+        if(sx2 < -t.w - 20 || sx2 > W + t.w + 20) return;
+        drawPixelTree(sx2, currentGroundY, t.h, t.w, t.variant);
+      });
+      ctx.restore();
+    }
+  }
+
+  ctx.save();ctx.globalAlpha=0.55;
+  footprints.forEach(fp=>{
+    const sx2=toScreen(fp.x); if(sx2<hLeft||sx2>hRight_scr)return;
+    ctx.fillStyle='#3a2510';ctx.beginPath();ctx.ellipse(sx2+fp.side,GROUND_Y+4,3,6,0.3,0,Math.PI*2);ctx.fill();
+  });
+  ctx.restore();
+
+  gameLetterObjects.forEach(lo=>{
+    if(lo.collected)return;
+    const sx2=toScreen(lo.x);if(sx2<-40||sx2>W+40)return;
+    const bob=Math.sin(lo.bobTimer)*5;
+    const ly=currentGroundY + (lo.x >= CLIFF_START && lo.x <= CLIFF_EDGE ? -(((lo.x - CLIFF_START) / (CLIFF_EDGE - CLIFF_START)) * 36) : (lo.x > CLIFF_EDGE ? -36 : 0)) - 26 + bob;
+    const lgg=ctx.createRadialGradient(sx2,ly,0,sx2,ly,32); lgg.addColorStop(0,'rgba(255,230,100,0.38)');lgg.addColorStop(1,'transparent');
+    ctx.fillStyle=lgg;ctx.fillRect(sx2-32,ly-32,64,64);
+    ctx.save();ctx.translate(sx2,ly);ctx.rotate(Math.sin(lo.bobTimer*0.7)*0.08);
+    ctx.fillStyle='#f0e8c8';ctx.fillRect(-9,-13,18,16); ctx.strokeStyle='#8b7355';ctx.lineWidth=1.5;ctx.strokeRect(-9,-13,18,16);
+    ctx.strokeStyle='#b0985a';ctx.lineWidth=1;
+    for(let li=0;li<3;li++){ctx.beginPath();ctx.moveTo(-6,-7+li*4);ctx.lineTo(6,-7+li*4);ctx.stroke();}
+    [[-14,-18],[14,-16],[-13,-1],[16,-4]].forEach(([sx3,sy3],i2)=>{
+      const sc=0.6+0.4*Math.sin(lo.bobTimer*2+i2);
+      ctx.save();ctx.globalAlpha=sc;ctx.translate(sx3,sy3);ctx.strokeStyle='#ffe96e';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(0,-3);ctx.lineTo(0,3);ctx.moveTo(-3,0);ctx.lineTo(3,0);ctx.stroke();ctx.restore();
+    });
+    ctx.restore();
+    if(Math.abs(player.x-lo.x)<SPW*1.5){
+      ctx.fillStyle='#ffe96e';ctx.font=`bold 12px 'Press Start 2P',monospace`;ctx.textAlign='center';ctx.fillText('[E]',sx2,ly-22);
+    }
+  });
+
+  if(toScreen(BENCH_X) > -100 && toScreen(BENCH_X) < W + 100) {
+    const benchYPos = (currentGroundY - 36) - 65;
+    drawCharacterA(toScreen(BENCH_X + 62), benchYPos, player.blinking);
+  }
+
+  drawSnoopy(toScreen(player.x), player.y, player.facing, player.walkCycle, player.blinking, player.sitting, player.sitProgress);
+
+  if(doorT>0){
+    ctx.save();ctx.globalAlpha=0.9;
+    const rwx=toScreen(HOUSE_RIGHT);
+    ctx.fillStyle='#180e1c';ctx.fillRect(rwx,0,30,GROUND_Y);
+    ctx.restore();
+  }
+
+  const vig=ctx.createRadialGradient(W/2,H/2,H*0.28,W/2,H/2,H*0.8); vig.addColorStop(0,'transparent');vig.addColorStop(1,'rgba(0,0,0,0.55)');
+  ctx.fillStyle=vig;ctx.fillRect(0,0,W,H);
+  ctx.restore();
+}
+</script>
+</body>
+</html>
